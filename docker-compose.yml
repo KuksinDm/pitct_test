@@ -1,0 +1,46 @@
+
+services:
+  db_pitct_test:
+    image: postgres:15
+    volumes:
+      - postgres_data_pitct_test:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=pitct_test_db
+      - POSTGRES_USER=pitct_test_user
+      - POSTGRES_PASSWORD=pitct_test_password
+    restart: always
+    networks:
+      - app_network
+
+  web_pitct_test:
+    build: .
+    image: myzos/web_pitct_test:latest
+    ports:
+      - "8000:8000" 
+    volumes:
+      - media_data_pitct_test:/app/media
+      - staticfiles_pitct_test:/app/backend_static
+    env_file:
+      - .env
+    depends_on:
+      - db_pitct_test
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    networks:
+      app_network:
+        aliases:
+          - web-pitct_test
+
+volumes:
+  postgres_data_pitct_test:
+  staticfiles_pitct_test:
+  media_data_pitct_test:
+
+networks:
+  app_network:
+    driver: bridge 

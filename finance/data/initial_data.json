@@ -1,0 +1,28 @@
+{
+    "statuses": [
+      {"name": "Бизнес"},
+      {"name": "Личное"},
+      {"name": "Налог"}
+    ],
+    "transaction_types": [
+      {"name": "Пополнение", "direction": "IN"},
+      {"name": "Списание", "direction": "OUT"}
+    ],
+    "categories": [
+      {
+        "name": "Инфраструктура",
+        "transaction_type_name": "Списание",
+        "subcategories": ["VPS", "Proxy"]
+      },
+      {
+        "name": "Маркетинг", 
+        "transaction_type_name": "Списание",
+        "subcategories": ["Farpost", "Avito"]
+      },
+      {
+        "name": "Зарплата",
+        "transaction_type_name": "Пополнение", 
+        "subcategories": ["Основная", "Премия"]
+      }
+    ]
+  }
