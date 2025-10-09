@@ -1,0 +1,174 @@
+{% extends 'finance/base.html' %}
+{% load static %}
+
+{% block title %}Транзакции - Управление ДДС{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h1><i class="bi bi-table"></i> Движение денежных средств</h1>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-primary" onclick="openTransactionModal()">
+            <i class="bi bi-plus-lg"></i> Добавить запись
+        </button>
+    </div>
+</div>
+
+<!-- Фильтры -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="bi bi-funnel"></i> Фильтры</h5>
+    </div>
+    <div class="card-body">
+        <form id="filterForm" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">Дата от</label>
+                <input type="date" class="form-control" id="dateFrom" name="date_from">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Дата до</label>
+                <input type="date" class="form-control" id="dateTo" name="date_to">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Статус</label>
+                <select class="form-select" id="filterStatus" name="status">
+                    <option value="">Все</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Тип</label>
+                <select class="form-select" id="filterType" name="transaction_type">
+                    <option value="">Все</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Категория</label>
+                <select class="form-select" id="filterCategory" name="category">
+                    <option value="">Все</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Подкатегория</label>
+                <select class="form-select" id="filterSubcategory" name="subcategory">
+                    <option value="">Все</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Поиск</label>
+                <input type="text" class="form-control" id="search" name="search" placeholder="Комментарий...">
+            </div>
+            <div class="col-md-6 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search"></i> Применить
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="resetFilters()">
+                    <i class="bi bi-x-circle"></i> Сбросить
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Таблица -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Дата</th>
+                        <th>Тип</th>
+                        <th>Статус</th>
+                        <th>Категория</th>
+                        <th>Подкатегория</th>
+                        <th>Сумма</th>
+                        <th>Комментарий</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="transactionsTable">
+                    <tr>
+                        <td colspan="8" class="text-center">
+                            <div class="spinner-border" role="status">
+                                <span class="visually-hidden">Загрузка...</span>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav id="pagination" class="mt-3"></nav>
+    </div>
+</div>
+
+<!-- Модальное окно для создания/редактирования -->
+<div class="modal fade" id="transactionModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Добавить запись</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="transactionForm">
+                <div class="modal-body">
+                    <input type="hidden" id="transactionId">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Дата <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="date" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Статус <span class="text-danger">*</span></label>
+                        <select class="form-select" id="status" required>
+                            <option value="">Выберите статус</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Тип операции <span class="text-danger">*</span></label>
+                        <select class="form-select" id="transactionType" required>
+                            <option value="">Выберите тип</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Категория <span class="text-danger">*</span></label>
+                        <select class="form-select" id="category" required disabled>
+                            <option value="">Сначала выберите тип</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Подкатегория <span class="text-danger">*</span></label>
+                        <select class="form-select" id="subcategory" required disabled>
+                            <option value="">Сначала выберите категорию</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Сумма (₽) <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="amount" step="0.01" min="0" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Комментарий</label>
+                        <textarea class="form-control" id="comment" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'finance/js/transactions.js' %}"></script>
+{% endblock %}
+
