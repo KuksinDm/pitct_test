@@ -85,15 +85,24 @@ class TransactionSerializer(serializers.ModelSerializer):
 
     def validate(self, data):
         """Валидация зависимостей"""
-        if "category" in data and "transaction_type" in data:
-            if data["category"].transaction_type != data["transaction_type"]:
+        category = data.get("category", getattr(self.instance, "category", None))
+        transaction_type = data.get(
+            "transaction_type", getattr(self.instance, "transaction_type", None)
+        )
+
+        if category and transaction_type:
+            if category.transaction_type != transaction_type:
                 raise serializers.ValidationError({
                     "category": "Категория должна "
                     "соответствовать выбранному типу операции"
                 })
 
-        if "subcategory" in data and "category" in data:
-            if data["subcategory"].category != data["category"]:
+        subcategory = data.get(
+            "subcategory", getattr(self.instance, "subcategory", None)
+        )
+
+        if subcategory and category:
+            if subcategory.category != category:
                 raise serializers.ValidationError({
                     "subcategory": "Подкатегория должна "
                     "соответствовать выбранной категории"
