@@ -77,10 +77,10 @@ WSGI_APPLICATION = 'config.wsgi.application'
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("POSTGRES_DB", "pricescan_db"),
-        "USER": os.getenv("POSTGRES_USER", "pricescan_user"),
-        "PASSWORD": os.getenv("POSTGRES_PASSWORD", "pricescan_password"),
-        "HOST": os.getenv("POSTGRES_HOST", "db_pricescan"),
+        "NAME": os.getenv("POSTGRES_DB", "pitct_test_db"),
+        "USER": os.getenv("POSTGRES_USER", "pitct_test_user"),
+        "PASSWORD": os.getenv("POSTGRES_PASSWORD", "pitct_test_password"),
+        "HOST": os.getenv("POSTGRES_HOST", "db_pitct_test"),
         "PORT": int(os.getenv("POSTGRES_PORT", "5432")),
     }
 }
