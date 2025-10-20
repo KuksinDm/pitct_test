@@ -64,26 +64,28 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-
-# -------Database for local-------
-# DATABASES = {
-#     'default': {
-#         'ENGINE': 'django.db.backends.sqlite3',
-#         'NAME': BASE_DIR / 'db.sqlite3',
-#     }
-# }
-
-# # -------Database for docker-------
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("POSTGRES_DB", "pitct_test_db"),
-        "USER": os.getenv("POSTGRES_USER", "pitct_test_user"),
-        "PASSWORD": os.getenv("POSTGRES_PASSWORD", "pitct_test_password"),
-        "HOST": os.getenv("POSTGRES_HOST", "db_pitct_test"),
-        "PORT": int(os.getenv("POSTGRES_PORT", "5432")),
+if os.getenv('USE_POSTGRES', 'False') == 'True':
+    # -------Database for docker-------
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": os.getenv("POSTGRES_DB", "pitct_test_db"),
+            "USER": os.getenv("POSTGRES_USER", "pitct_test_user"),
+            "PASSWORD": os.getenv("POSTGRES_PASSWORD", "pitct_test_password"),
+            "HOST": os.getenv("POSTGRES_HOST", "db_pitct_test"),
+            "PORT": int(os.getenv("POSTGRES_PORT", "5432")),
+        }
     }
-}
+else:
+    # -------Database for local-------
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
+    }
+
+
 
 # REST Framework settings
 REST_FRAMEWORK = {
@@ -95,6 +97,7 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 20,
+    'MAX_PAGE_SIZE': 100,
     # 'DEFAULT_AUTHENTICATION_CLASSES': [
     #     'rest_framework.authentication.TokenAuthentication',
     #     'rest_framework.authentication.SessionAuthentication',

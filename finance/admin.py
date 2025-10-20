@@ -112,4 +112,6 @@ class TransactionAdmin(admin.ModelAdmin):
     def get_queryset(self, request):
         """Оптимизация запросов"""
         qs = super().get_queryset(request)
-        qs = qs.select_related("status", "transaction_type", "category", "subcategory")
+        return qs.select_related(
+            "status", "transaction_type", "category", "subcategory"
+        )

@@ -73,7 +73,7 @@ class SubcategoryViewSet(viewsets.ModelViewSet):
     ordering = ["category", "name"]
     http_method_names = ["get", "post", "patch", "delete"]
 
- 
+
 @transaction_schema
 class TransactionViewSet(viewsets.ModelViewSet):
     queryset = Transaction.objects.select_related(

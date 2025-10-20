@@ -3,6 +3,8 @@ from datetime import date
 from django.core.exceptions import ValidationError
 from django.db import models
 
+from .validators import TransactionValidator
+
 
 class Status(models.Model):
     """Статус операции: Бизнес, Личное, Налог"""
@@ -51,7 +53,7 @@ class Category(models.Model):
     name = models.CharField("Название", max_length=100)
     transaction_type = models.ForeignKey(
         TransactionType,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="categories",
         verbose_name="Тип операции",
     )
@@ -73,7 +75,7 @@ class Subcategory(models.Model):
     name = models.CharField("Название", max_length=100)
     category = models.ForeignKey(
         Category,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="subcategories",
         verbose_name="Категория",
     )
@@ -143,15 +145,18 @@ class Transaction(models.Model):
                 "amount": "Сумма должна быть неотрицательной, "
                 "знак задаётся направлением типа"
             })
-        if self.category.transaction_type != self.transaction_type:
-            raise ValidationError({
-                "category": "Категория должна соответствовать выбранному типу операции"
-            })
 
-        if self.subcategory.category != self.category:
-            raise ValidationError({
-                "subcategory": "Подкатегория должна соответствовать выбранной категории"
-            })
+        error_category = TransactionValidator.validate_category_match(
+            self.category, self.transaction_type
+        )
+        if error_category:
+            raise ValidationError({"category": error_category})
+
+        error_subcategory = TransactionValidator.validate_subcategory_match(
+            self.subcategory, self.category
+        )
+        if error_subcategory:
+            raise ValidationError({"subcategory": error_subcategory})
 
     def save(self, *args, **kwargs):
         self.full_clean()

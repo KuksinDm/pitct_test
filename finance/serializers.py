@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from .models import Category, Status, Subcategory, Transaction, TransactionType
+from .validators import TransactionValidator
 
 
 class StatusSerializer(serializers.ModelSerializer):
@@ -90,22 +91,20 @@ class TransactionSerializer(serializers.ModelSerializer):
             "transaction_type", getattr(self.instance, "transaction_type", None)
         )
 
-        if category and transaction_type:
-            if category.transaction_type != transaction_type:
-                raise serializers.ValidationError({
-                    "category": "Категория должна "
-                    "соответствовать выбранному типу операции"
-                })
+        error_category = TransactionValidator.validate_category_match(
+            category, transaction_type
+        )
+        if error_category:
+            raise serializers.ValidationError({"category": error_category})
 
         subcategory = data.get(
             "subcategory", getattr(self.instance, "subcategory", None)
         )
 
-        if subcategory and category:
-            if subcategory.category != category:
-                raise serializers.ValidationError({
-                    "subcategory": "Подкатегория должна "
-                    "соответствовать выбранной категории"
-                })
+        error_subcategory = TransactionValidator.validate_subcategory_match(
+            subcategory, category
+        )
+        if error_subcategory:
+            raise serializers.ValidationError({"subcategory": error_subcategory})
 
         return data
